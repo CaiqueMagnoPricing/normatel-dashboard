@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Normatel — Pricing Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--orange:#E8631A;--orange-l:#FF7A2F;--orange-dim:rgba(232,99,26,0.13);--bg:#0A0A0C;--card:#111114;--card2:#18181C;--border:rgba(255,255,255,0.07);--border-o:rgba(232,99,26,0.25);--text:#EDEAE3;--muted:#666370;--green:#2ECC8F;--green-dim:rgba(46,204,143,0.1);--red:#F25757;--red-dim:rgba(242,87,87,0.1);--yellow:#F0B429;--yellow-dim:rgba(240,180,41,0.1);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;min-height:100vh;overflow-x:hidden;}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");pointer-events:none;z-index:999;}
+body::before{content:'';position:fixed;top:-120px;left:50%;transform:translateX(-50%);width:700px;height:300px;background:radial-gradient(ellipse,rgba(232,99,26,0.10) 0%,transparent 70%);pointer-events:none;z-index:0;}
+.wrap{max-width:1380px;margin:0 auto;padding:0 36px 80px;position:relative;z-index:1;}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:22px 0 0;}
+.topbar-left{display:flex;align-items:center;gap:14px;}
+.logo{width:44px;height:44px;border:1px solid var(--border-o);border-radius:10px;overflow:hidden;}
+.logo img{width:44px;height:44px;object-fit:cover;}
+.badge-pi{display:flex;align-items:center;gap:6px;border:1px solid var(--border-o);background:var(--orange-dim);color:var(--orange-l);font-family:'DM Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;padding:6px 14px;border-radius:6px;}
+.badge-pi::before{content:'⚡';font-size:10px;}
+.topbar-time{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);letter-spacing:.04em;}
+.hero{padding:56px 0 48px;border-bottom:1px solid var(--border);margin-bottom:52px;}
+.hero-label{display:flex;align-items:center;gap:10px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);margin-bottom:22px;}
+.hero-label::before{content:'——';letter-spacing:-.04em;}
+.hero h1{font-family:'Syne',sans-serif;font-size:clamp(36px,5vw,72px);font-weight:800;line-height:1.0;letter-spacing:-.01em;text-transform:uppercase;color:var(--text);margin-bottom:18px;}
+.hero h1 .hl{color:var(--orange);}
+.hero-sub{color:var(--muted);font-size:14px;max-width:580px;line-height:1.6;}
+.hero-sub b{color:var(--text);font-weight:500;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:52px;}
+.g2{display:grid;grid-template-columns:1fr 360px;gap:24px;margin-bottom:52px;}
+.sec{display:flex;align-items:baseline;gap:14px;margin-bottom:20px;}
+.sec h2{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.sec-line{flex:1;height:1px;background:var(--border);}
+.sec-count{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);background:var(--card2);border:1px solid var(--border);padding:2px 8px;border-radius:4px;}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:26px 22px;position:relative;overflow:hidden;transition:border-color .2s,transform .2s;}
+.kpi:hover{border-color:var(--border-o);transform:translateY(-3px);}
+.kpi-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:16px;}
+.kpi-icon.o{background:var(--orange-dim);} .kpi-icon.g{background:var(--green-dim);} .kpi-icon.r{background:var(--red-dim);} .kpi-icon.y{background:var(--yellow-dim);}
+.kpi-val{font-family:'Syne',sans-serif;font-size:46px;font-weight:800;line-height:1;color:var(--text);}
+.kpi-label{color:var(--muted);font-size:12px;margin-top:8px;line-height:1.5;}
+.kpi-bar{position:absolute;bottom:0;left:0;height:2px;}
+.kpi-bar.o{background:linear-gradient(90deg,var(--orange),transparent);} .kpi-bar.g{background:linear-gradient(90deg,var(--green),transparent);} .kpi-bar.r{background:linear-gradient(90deg,var(--red),transparent);} .kpi-bar.y{background:linear-gradient(90deg,var(--yellow),transparent);}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px;}
+.card-hd{margin-bottom:24px;}
+.card-hd h3{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:4px;}
+.card-hd p{color:var(--muted);font-size:12px;}
+.chart-box{position:relative;height:320px;}
+.alert-list{display:flex;flex-direction:column;gap:10px;}
+.al{background:var(--red-dim);border:1px solid rgba(242,87,87,0.18);border-radius:10px;padding:13px 15px;display:flex;justify-content:space-between;align-items:center;transition:background .15s;}
+.al:hover{background:rgba(242,87,87,0.16);}
+.al-name{font-weight:500;font-size:13px;} .al-meta{color:var(--muted);font-size:11px;margin-top:3px;}
+.al-right{text-align:right;flex-shrink:0;margin-left:12px;}
+.al-price{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;color:var(--red);}
+.al-diff{color:var(--muted);font-size:10px;margin-top:2px;}
+.cc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;transition:border-color .2s,transform .2s;}
+.cc:hover{border-color:var(--border-o);transform:translateY(-2px);}
+.cc-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+.cc-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.cc-lbl{color:var(--muted);font-size:11px;} .cc-val{font-size:12px;font-weight:600;font-family:'DM Mono',monospace;}
+.cc-val.g{color:var(--green);} .cc-val.r{color:var(--red);} .cc-val.y{color:var(--yellow);} .cc-val.m{color:var(--muted);}
+.cc-bar-wrap{margin-top:14px;height:3px;background:var(--card2);border-radius:2px;overflow:hidden;}
+.cc-bar{height:100%;border-radius:2px;transition:width .8s ease;}
+.tbl-wrap{border:1px solid var(--border);border-radius:14px;overflow:hidden;overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+thead tr{background:var(--card2);}
+th{font-family:'DM Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:13px 16px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;}
+th:not(:first-child){text-align:center;}
+tbody tr{border-bottom:1px solid var(--border);transition:background .12s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:rgba(255,255,255,0.02);}
+td{padding:12px 16px;}
+.td-cod{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.05em;}
+.td-name{font-size:13px;font-weight:500;margin-top:3px;line-height:1.3;}
+.td-norm{text-align:center;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:var(--orange-l);white-space:nowrap;}
+.td-pc{text-align:center;white-space:nowrap;}
+.chip{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;font-family:'DM Mono',monospace;letter-spacing:.02em;}
+.chip.g{background:var(--green-dim);color:var(--green);border:1px solid rgba(46,204,143,0.22);}
+.chip.r{background:var(--red-dim);color:var(--red);border:1px solid rgba(242,87,87,0.22);}
+.chip.y{background:var(--yellow-dim);color:var(--yellow);border:1px solid rgba(240,180,41,0.22);}
+.chip.m{background:rgba(255,255,255,0.04);color:var(--muted);border:1px solid var(--border);}
+.st-cell{text-align:center;}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle;}
+.dot.g{background:var(--green);} .dot.r{background:var(--red);} .dot.y{background:var(--yellow);}
+.upd{color:var(--muted);font-size:11px;font-family:'DM Mono',monospace;margin-top:6px;}
+.filter-bar{display:flex;align-items:center;gap:12px;padding:18px 0 0;flex-wrap:wrap;}
+.filter-bar input,.filter-bar select{
+  background:var(--card);border:1px solid var(--border);color:var(--text);
+  font-family:'DM Mono',monospace;font-size:12px;
+  padding:9px 14px;border-radius:8px;outline:none;
+  transition:border-color .2s;
+}
+.filter-bar input:focus,.filter-bar select:focus{border-color:var(--orange);}
+.filter-bar input{width:180px;}
+.filter-bar select{min-width:200px;cursor:pointer;}
+.filter-bar label{color:var(--muted);font-size:11px;font-family:'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase;}
+.filter-bar .btn-clear{
+  background:transparent;border:1px solid var(--border);color:var(--muted);
+  font-family:'DM Mono',monospace;font-size:11px;
+  padding:9px 14px;border-radius:8px;cursor:pointer;
+  transition:border-color .2s,color .2s;
+}
+.filter-bar .btn-clear:hover{border-color:var(--orange);color:var(--orange);}
+.filter-results{color:var(--muted);font-family:'DM Mono',monospace;font-size:11px;padding:8px 0 0;}
+footer{margin-top:60px;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+footer p{color:var(--muted);font-size:11px;font-family:'DM Mono',monospace;}
+.leg-row{display:flex;gap:20px;}
+.leg{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11px;}
+.leg i{display:inline-block;width:9px;height:9px;border-radius:2px;}
+@media(max-width:1000px){.g4{grid-template-columns:repeat(2,1fr);} .g2{grid-template-columns:1fr;} .wrap{padding:0 18px 60px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="logo"><img src="data:image/png;base64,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" /></div>
+      <div class="badge-pi">Pricing Intelligence</div>
+    </div>
+    <div>
+      <div class="topbar-time" id="clock"></div>
+      <div class="upd">Atualizado em: 23/03/2026 18:19</div>
+    </div>
+  </div>
+  <div class="hero">
+    <div class="hero-label">Setor de Pricing · Análise Competitiva</div>
+    <h1>Comparativo de <span class="hl">Preços</span><br>com Concorrentes</h1>
+    <p class="hero-sub">Monitoramento automatizado — <b>Carajás</b> · <b>Leroy Merlin</b> · <b>Acal Home Center</b> · <b>Grupo Simplifique</b><br>Categoria: Cerâmica 46×46 Cerbras · <span id="heroDate"></span></p>
+  </div>
+  <div class="filter-bar">
+    <div>
+      <label>Código do item</label><br>
+      <input type="text" id="fCod" placeholder="Ex: 039199" oninput="applyFilters()" />
+    </div>
+    <div>
+      <label>Categoria</label><br>
+      <select id="fCat" onchange="applyFilters()">
+        <option value="">Todas as categorias</option>
+      </select>
+    </div>
+    <div style="padding-top:16px">
+      <button class="btn-clear" onclick="clearFilters()">✕ Limpar filtros</button>
+    </div>
+    <div style="padding-top:16px" class="filter-results" id="filterResults"></div>
+  </div>
+  <div class="sec"><h2>Resumo Executivo</h2><div class="sec-line"></div></div>
+  <div class="g4" id="kpis"></div>
+  <div class="sec"><h2>Por Concorrente</h2><div class="sec-line"></div></div>
+  <div class="g4" id="compCards"></div>
+  <div class="sec"><h2>Análise de Mercado</h2><div class="sec-line"></div><span class="sec-count" id="alertCount"></span></div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-hd"><h3>Comparativo de Preços por Produto</h3><p>Normatel vs. concorrentes · R$/m² · Cerâmica 46×46 Cerbras</p></div>
+      <div class="chart-box"><canvas id="chart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><h3>⚠️ Alertas de Preço</h3><p>Produtos onde concorrente pratica menor preço</p></div>
+      <div class="alert-list" id="alertList"></div>
+    </div>
+  </div>
+  <div class="sec"><h2>Tabela Detalhada</h2><div class="sec-line"></div></div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Produto</th><th>Normatel</th><th>Carajás</th><th>Leroy Merlin</th><th>Acal Home Center</th><th>Grupo Simplifique</th><th>Menor Conc.</th><th>Status</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <footer>
+    <p>NORMATEL HOME CENTER · PRICING INTELLIGENCE · 23/03/2026 18:19</p>
+    <div class="leg-row">
+      <div class="leg"><i style="background:var(--green)"></i>Competitivo</div>
+      <div class="leg"><i style="background:var(--red)"></i>Alerta</div>
+      <div class="leg"><i style="background:var(--yellow)"></i>Sem dado</div>
+    </div>
+  </footer>
+</div>
+<script>
+const P=[
+  {cod:'039199',desc:'ARACATI BG HD',cat:'CERÂMICA',n:25.99,c:29.9,cu:'https://www.carajas.com.br/piso-decorado-brilhante-aracati-bege-tipo-a-46x46cm---1-005-041---cerbras-080304516/p',l:null,lu:null,a:27.54,au:'https://www.acalhomecenter.com.br/ceramica-aracati-bege-hd-tipo-a-cerbras/p',s:29.9,su:'https://www.gruposimplifique.com.br/ceramica-aracati-bege-46x46cm-tipo-a-granilhado-hd-cerbras-19970'},
+  {cod:'039201',desc:'ARARIPE BG',cat:'CERÂMICA',n:21.9,c:28.9,cu:'https://www.carajas.com.br/piso-marmorizado-brilhante-araripe-bege-tipo-a-46x46cm---1005061---cerbras-520370848/p',l:21.9,lu:'https://www.leroymerlin.com.br/search?term=ceramica%20cerbras%2046x46%20araripe%20bege&searchTerm=ceramica%20cerbras%2046x46%20araripe%20bege&searchType=default',a:23.89,au:'https://www.acalhomecenter.com.br/ceramica-araripe-bege-tipo-a-cerbras/p',s:24.9,su:'https://www.gruposimplifique.com.br/ceramica-araripe-bege-46x46cm-tipo-a-brilhante-cerbras-19136'},
+  {cod:'039202',desc:'ARARIPE CZ',cat:'CERÂMICA',n:21.9,c:28.9,cu:'https://www.carajas.com.br/piso-marmorizado-brilhante-araripe-cinza-tipo-a-46x46cm---1-005-071---cerbras-080304524/p',l:26.23,lu:'https://www.leroymerlin.com.br/search?term=ceramica%20cerbras%2046x46%20araripe%20cinza&searchTerm=ceramica%20cerbras%2046x46%20araripe%20cinza&searchType=default',a:25.64,au:'https://www.acalhomecenter.com.br/ceramica-araripe-cinza-tipo-a-cerbras/p',s:24.9,su:'https://www.gruposimplifique.com.br/ceramica-araripe-cinza-46x46cm-tipo-a-brilhante-cerbras-19043'},
+  {cod:'039205',desc:'AURORA BG',cat:'CERÂMICA',n:25.99,c:29.9,cu:'https://www.carajas.com.br/piso-brilhante-aurora-bege-tipo-a-46x46cm---1-005-101---cerbras-080304540/p',l:21.9,lu:'https://www.leroymerlin.com.br/search?term=ceramica%20cerbras%2046x46%20aurora%20bege&searchTerm=ceramica%20cerbras%2046x46%20aurora%20bege&searchType=default',a:30.39,au:'https://www.acalhomecenter.com.br/ceramica-aurora-bege-tipo-a-cerbras/p',s:29.9,su:'https://www.gruposimplifique.com.br/ceramica-aurora-bege-46x46cm-tipo-a-cerbras-19117'},
+  {cod:'039206',desc:'AURORA BR',cat:'CERÂMICA',n:27.9,c:29.9,cu:'https://www.carajas.com.br/piso-brilhante-aurora-branco-tipo-a-46x46cm---1-005-111---cerbras-080304559/p',l:26.23,lu:'https://www.leroymerlin.com.br/search?term=ceramica%20cerbras%2046x46%20aurora%20branco&searchTerm=ceramica%20cerbras%2046x46%20aurora%20branco&searchType=default',a:30.39,au:'https://www.acalhomecenter.com.br/ceramica-aurora-branco-tipo-a-cerbras/p',s:29.9,su:'https://www.gruposimplifique.com.br/ceramica-aurora-branco-46x46cm-tipo-a-brilhante-cerbras-19140'},
+  {cod:'039207',desc:'BUZIOS HD',cat:'CERÂMICA',n:30.9,c:31.9,cu:'https://www.carajas.com.br/piso-pedra-granilhado-buzios-tipo-a-46x46cm---1-005-121---cerbras-080304567/p',l:17.85,lu:'https://www.leroymerlin.com.br/search?term=ceramica%20cerbras%2046x46%20buzios&searchTerm=ceramica%20cerbras%2046x46%20buzios&searchType=default',a:30.39,au:'https://www.acalhomecenter.com.br/ceramica-buzios-hd-tipo-a-cerbras/p',s:29.9,su:'https://www.gruposimplifique.com.br/ceramica-buzios-46x46cm-tipo-a-granilhado-hd-cerbras-19462'},
+  {cod:'039211',desc:'CRISTAL',cat:'CERÂMICA',n:22.9,c:29.9,cu:'https://www.carajas.com.br/piso-brilhante-cristal-tipo-a-46x46cm---1-005-161---cerbras-080304605/p',l:26.9,lu:'https://www.leroymerlin.com.br/search?term=ceramica%20cerbras%2046x46%20cristal&searchTerm=ceramica%20cerbras%2046x46%20cristal&searchType=default',a:28.49,au:'https://www.acalhomecenter.com.br/ceramica-cristal-a-cerbras/p',s:28.9,su:'https://www.gruposimplifique.com.br/ceramica-cristal-46x46cm-tipo-a-cerbras-19115'},
+  {cod:'039213',desc:'DIAMANTINA MARF HD',cat:'CERÂMICA',n:25.99,c:29.9,cu:'https://www.carajas.com.br/piso-marmorizado-brilhante-diamantina-marfim-bege-tipo-a-46x46cm---1-005-181---cerbras-080304621/p',l:null,lu:null,a:28.49,au:'https://www.acalhomecenter.com.br/ceramica-diamantina-marfim-a-cerbras/p',s:29.9,su:'https://www.gruposimplifique.com.br/ceramica-diamantina-marfim-46x46cm-tipo-a-cerbras-19205'},
+  {cod:'039214',desc:'DUNAS BG',cat:'CERÂMICA',n:26.99,c:null,cu:null,l:null,lu:null,a:25.64,au:'https://www.acalhomecenter.com.br/ceramica-dunas-bege-a-cerbras/p',s:27.9,su:'https://www.gruposimplifique.com.br/ceramica-dunas-bege-46x46cm-tipo-a-cerbras-19203'},
+  {cod:'039216',desc:'ICAPUI BR',cat:'CERÂMICA',n:24.99,c:28.9,cu:'https://www.carajas.com.br/piso-granilhado-icapui-branco-tipo-a-46x46cm---1-005-211---cerbras-080304648/p',l:26.23,lu:'https://www.leroymerlin.com.br/search?term=ceramica%20cerbras%2046x46%20icapui%20branco&searchTerm=ceramica%20cerbras%2046x46%20icapui%20branco&searchType=default',a:25.64,au:'https://www.acalhomecenter.com.br/ceramica-icapui-branco-a-cerbras/p',s:26.9,su:'https://www.gruposimplifique.com.br/ceramica-icapui-branco-46x46cm-tipo-a-cerbras-19069'},
+  {cod:'039218',desc:'IPU MARFIM HD',cat:'CERÂMICA',n:25.99,c:31.9,cu:'https://www.carajas.com.br/piso-madeira-brilhante-ipu-marfim-tipo-a-46x46cm---1-005-231--cerbras-080304656/p',l:17.85,lu:'https://www.leroymerlin.com.br/search?term=ceramica%20cerbras%2046x46%20ipu%20marfim&searchTerm=ceramica%20cerbras%2046x46%20ipu%20marfim&searchType=default',a:null,au:null,s:29.9,su:'https://www.gruposimplifique.com.br/ceramica-ipu-marfim-46x46cm-tipo-a-hd-cerbras-19208'},
+  {cod:'039219',desc:'IPU MOGNO HD',cat:'CERÂMICA',n:27.99,c:31.9,cu:'https://www.carajas.com.br/piso-madeira-brilhante-ipu-mogno-tipo-a-46x46cm---1-005-241--cerbras-080304664/p',l:17.85,lu:'https://www.leroymerlin.com.br/search?term=ceramica%20cerbras%2046x46%20ipu%20mogno&searchTerm=ceramica%20cerbras%2046x46%20ipu%20mogno&searchType=default',a:30.39,au:'https://www.acalhomecenter.com.br/ceramica-ipu-mogno-a-cerbras/p',s:29.9,su:'https://www.gruposimplifique.com.br/ceramica-ipu-mogno-46x46cm-tipo-a-cerbras-19247'},
+  {cod:'039225',desc:'NEVE',cat:'CERÂMICA',n:22.9,c:29.9,cu:'https://www.carajas.com.br/piso-acetinado-neve-tipo-a-46x46cm---1-005-351---cerbras-080304729/p',l:28.11,lu:'https://www.leroymerlin.com.br/search?term=ceramica%20cerbras%2046x46%20neve&searchTerm=ceramica%20cerbras%2046x46%20neve&searchType=default',a:26.33,au:'https://www.acalhomecenter.com.br/ceramica-neve-a-cerbras/p',s:28.9,su:'https://www.gruposimplifique.com.br/ceramica-neve-46x46cm-tipo-a-cerbras-19143'},
+  {cod:'039227',desc:'CER 46X46 PARATI HD',cat:'CERÂMICA',n:26.99,c:31.9,cu:'https://www.carajas.com.br/piso-pedra-granilhado-parati-tipo-a-46x46cm---1-005-371---cerbras-080304745/p',l:28.11,lu:'https://www.leroymerlin.com.br/search?term=ceramica%2046x46%20parati&searchTerm=ceramica%2046x46%20parati&searchType=default',a:30.39,au:'https://www.acalhomecenter.com.br/ceramica-parati-hd-a-cerbras/p',s:29.9,su:'https://www.gruposimplifique.com.br/ceramica-parati-46x46cm-tipo-a-hd-cerbras-19139'},
+  {cod:'039231',desc:'QUARTZO BG',cat:'CERÂMICA',n:27.99,c:null,cu:null,l:21.9,lu:'https://www.leroymerlin.com.br/search?term=ceramica%20cerbras%2046x46%20quartzo%20bege&searchTerm=ceramica%20cerbras%2046x46%20quartzo%20bege&searchType=default',a:null,au:null,s:28.9,su:'https://www.gruposimplifique.com.br/ceramica-quartzo-bege-46x46cm-tipo-a-cerbras-19334'},
+  {cod:'039232',desc:'QUARTZO BR',cat:'CERÂMICA',n:27.99,c:29.9,cu:'https://www.carajas.com.br/piso-acetinado-quartzo-branco-tipo-a-46x46cm---1-005-421---cerbras-080304788/p',l:26.23,lu:'https://www.leroymerlin.com.br/search?term=ceramica%20cerbras%2046x46%20quartzo%20branco&searchTerm=ceramica%20cerbras%2046x46%20quartzo%20branco&searchType=default',a:25.49,au:'https://www.acalhomecenter.com.br/ceramica-quartzo-branco-a-cerbras/p',s:28.9,su:'https://www.gruposimplifique.com.br/ceramica-quartzo-branco-46x46cm-tipo-a-cerbras-19229'}
+];
+const CATS=["CERÂMICA"];
+const rf=v=>v!=null?`R$ ${v.toFixed(2).replace('.',',')}`:'—';
+function menor(p){
+  const m={'Carajás':p.c,'Leroy':p.l,'Acal':p.a,'Simplifique':p.s};
+  let mv=null,mn='—';
+  for(const[k,v] of Object.entries(m)) if(v!=null&&(mv==null||v<mv)){mv=v;mn=k;}
+  return{val:mv,nome:mn};
+}
+function st(p){const{val}=menor(p);if(!val)return'y';return p.n<=val*1.02?'g':'r';}
+function tick(){const d=new Date();document.getElementById('clock').textContent=d.toLocaleDateString('pt-BR')+', '+d.toLocaleTimeString('pt-BR');}
+tick();setInterval(tick,1000);
+document.getElementById('heroDate').textContent=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
+const alertas=P.filter(p=>st(p)==='r');
+const competit=P.filter(p=>st(p)==='g');
+const kpiData=[
+  {icon:'📦',cls:'o',val:P.length,  label:'Produtos Monitorados',sub:'Cerâmica 46×46 Cerbras'},
+  {icon:'✅',cls:'g',val:competit.length,label:'Preço Competitivo',sub:'Normatel igual ou mais barata'},
+  {icon:'⚠️',cls:'r',val:alertas.length, label:'Alertas de Preço',  sub:'Concorrente mais barato'},
+  {icon:'🏪',cls:'y',val:4,label:'Concorrentes',sub:'Carajás · Leroy · Acal · Simplifique'},
+];
+const kpiEl=document.getElementById('kpis');
+kpiData.forEach(k=>{
+  const pct=Math.round((k.val/P.length)*100);
+  kpiEl.innerHTML+=`<div class="kpi"><div class="kpi-icon ${k.cls}">${k.icon}</div><div class="kpi-val">${k.val}</div><div class="kpi-label"><b>${k.label}</b><br>${k.sub}</div><div class="kpi-bar ${k.cls}" style="width:${Math.min(pct,100)}%"></div></div>`;
+});
+function _stats(field){
+  const vals=P.filter(p=>p[field]!=null&&p.n!=null);
+  const med=vals.length?vals.reduce((a,p)=>a+p[field],0)/vals.length:null;
+  const wins=vals.filter(p=>p.n<=p[field]*1.02).length;
+  return{ct:vals.length,med,wins,pct:vals.length?Math.round(wins/vals.length*100):0};
+}
+const compData=[
+  {name:'🏪 Carajás',     f:'c',cls:'g'},
+  {name:'🟩 Leroy Merlin',f:'l',cls:'r'},
+  {name:'🏠 Acal',        f:'a',cls:'g'},
+  {name:'🔵 Simplifique', f:'s',cls:'y'},
+];
+const ccEl=document.getElementById('compCards');
+compData.forEach(c=>{
+  const s=_stats(c.f);
+  const pct=s.ct/P.length*100;
+  const barClr=c.cls==='g'?'var(--green)':c.cls==='r'?'var(--red)':'var(--yellow)';
+  const medStr=s.med?'R$ '+s.med.toFixed(2).replace('.',','):'—';
+  ccEl.innerHTML+=`<div class="cc"><div class="cc-name">${c.name}</div>
+    <div class="cc-row"><span class="cc-lbl">Produtos coletados</span><span class="cc-val ${c.cls}">${s.ct} / ${P.length}</span></div>
+    <div class="cc-row"><span class="cc-lbl">Normatel mais barata</span><span class="cc-val ${c.cls}">${s.ct>0?s.pct+'%':'—'}</span></div>
+    <div class="cc-row"><span class="cc-lbl">Preço médio</span><span class="cc-val m">${medStr}</span></div>
+    <div class="cc-bar-wrap"><div class="cc-bar" style="width:${pct}%;background:${barClr}"></div></div>
+  </div>`;
+});
+document.getElementById('alertCount').textContent=alertas.length+' alertas';
+const alEl=document.getElementById('alertList');
+if(!alertas.length){
+  alEl.innerHTML=`<div style="background:var(--green-dim);border:1px solid rgba(46,204,143,.18);border-radius:10px;padding:20px;text-align:center;color:var(--green);font-size:13px">✅ Normatel competitiva em todos os produtos!</div>`;
+}else{
+  alertas.forEach(p=>{
+    const{val,nome}=menor(p);
+    const diffPct=((p.n-val)/p.n*100);
+    alEl.innerHTML+=`<div class="al"><div><div class="al-name">46×46 ${p.desc}</div><div class="al-meta">Cod. ${p.cod} · Mais barato: ${nome}</div></div>
+    <div class="al-right"><div class="al-price">${rf(val)}</div><div class="al-diff">−${diffPct.toFixed(1)}% vs Normatel</div></div></div>`;
+  });
+}
+const tbody=document.getElementById('tbody');
+P.forEach(p=>{
+  const{val,nome}=menor(p);
+  const s=st(p);
+  const stHtml=s==='g'?`<span class="dot g"></span><span style="color:var(--green);font-size:12px">Competitivo</span>`:s==='r'?`<span class="dot r"></span><span style="color:var(--red);font-size:12px">Alerta</span>`:`<span class="dot y"></span><span style="color:var(--yellow);font-size:12px">Sem dado</span>`;
+  const chip=(v,u,ref)=>{if(!v)return`<td class="td-pc"><span class="chip m">—</span></td>`;const d=v-ref,cls=d>ref*.02?'g':d<-ref*.02?'r':'y';const inner=`<span class="chip ${cls}">${rf(v)}</span>`;return u?`<td class="td-pc"><a href="${u}" target="_blank" title="Ver produto no site" style="text-decoration:none;cursor:pointer">${inner}</a></td>`:`<td class="td-pc">${inner}</td>`;}
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td><div class="td-cod">${p.cod}</div><div class="td-name">46×46 ${p.desc}</div></td>
+    <td class="td-norm">${rf(p.n)}</td>${chip(p.c,p.cu,p.n)}${chip(p.l,p.lu,p.n)}${chip(p.a,p.au,p.n)}${chip(p.s,p.su,p.n)}
+    <td class="td-pc">${val?`<b style="font-family:'Syne',sans-serif">${rf(val)}</b> <span style="color:var(--muted);font-size:11px">(${nome})</span>`:`<span class="chip m">—</span>`}</td>
+    <td class="st-cell">${stHtml}</td>`;
+  tbody.appendChild(tr);
+});
+// ── FILTROS ──────────────────────────────────────────────────────────
+// Popula dropdown de categorias
+CATS.forEach(cat => {
+  const opt = document.createElement('option');
+  opt.value = cat; opt.textContent = cat;
+  document.getElementById('fCat').appendChild(opt);
+});
+
+let filteredP = [...P];
+
+function applyFilters() {
+  const cod = document.getElementById('fCod').value.trim().toLowerCase();
+  const cat = document.getElementById('fCat').value;
+  filteredP = P.filter(p => {
+    const matchCod = !cod || p.cod.toLowerCase().includes(cod);
+    const matchCat = !cat || p.cat === cat;
+    return matchCod && matchCat;
+  });
+  renderTable(filteredP);
+  updateKpis(filteredP);
+  updateChart(filteredP);
+  const total = filteredP.length;
+  document.getElementById('filterResults').textContent =
+    total === P.length ? '' : `${total} de ${P.length} produto${P.length>1?'s':''} exibido${total>1?'s':''}`;
+}
+
+function clearFilters() {
+  document.getElementById('fCod').value = '';
+  document.getElementById('fCat').value = '';
+  filteredP = [...P];
+  renderTable(filteredP);
+  updateKpis(filteredP);
+  updateChart(filteredP);
+  document.getElementById('filterResults').textContent = '';
+}
+
+function renderTable(data) {
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = '';
+  data.forEach(p => {
+    const{val,nome}=menor(p);
+    const s=st(p);
+    const stHtml=s==='g'?`<span class="dot g"></span><span style="color:var(--green);font-size:12px">Competitivo</span>`:s==='r'?`<span class="dot r"></span><span style="color:var(--red);font-size:12px">Alerta</span>`:`<span class="dot y"></span><span style="color:var(--yellow);font-size:12px">Sem dado</span>`;
+    const chip=(v,u,ref)=>{if(!v)return`<td class="td-pc"><span class="chip m">—</span></td>`;const d=v-ref,cls=d>ref*.02?'g':d<-ref*.02?'r':'y';const inner=`<span class="chip ${cls}">${rf(v)}</span>`;return u?`<td class="td-pc"><a href="${u}" target="_blank" style="text-decoration:none">${inner}</a></td>`:`<td class="td-pc">${inner}</td>`;}
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><div class="td-cod">${p.cod}</div><div class="td-name">46×46 ${p.desc}</div><div style="font-size:10px;color:var(--muted);margin-top:2px">${p.cat}</div></td>
+      <td class="td-norm">${rf(p.n)}</td>${chip(p.c,p.cu,p.n)}${chip(p.l,p.lu,p.n)}${chip(p.a,p.au,p.n)}${chip(p.s,p.su,p.n)}
+      <td class="td-pc">${val?`<b style="font-family:'Syne',sans-serif">${rf(val)}</b> <span style="color:var(--muted);font-size:11px">(${nome})</span>`:`<span class="chip m">—</span>`}</td>
+      <td class="st-cell">${stHtml}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function updateKpis(data) {
+  const al  = data.filter(p=>st(p)==='r').length;
+  const com = data.filter(p=>st(p)==='g').length;
+  document.getElementById('kpis').querySelectorAll('.kpi-val').forEach((el,i) => {
+    if(i===0) el.textContent=data.length;
+    if(i===1) el.textContent=com;
+    if(i===2) el.textContent=al;
+  });
+}
+
+let barChart = null;
+function updateChart(data) {
+  if(barChart) barChart.destroy();
+  barChart = new Chart(document.getElementById('chart'),{
+    type:'bar',
+    data:{
+      labels:data.map(p=>p.desc.length>11?p.desc.slice(0,11)+'…':p.desc),
+      datasets:[
+        {label:'Normatel',    data:data.map(p=>p.n), backgroundColor:'rgba(232,99,26,.88)',borderRadius:3,borderSkipped:false},
+        {label:'Carajás',     data:data.map(p=>p.c), backgroundColor:'rgba(99,179,237,.5)', borderRadius:3,borderSkipped:false},
+        {label:'Leroy',       data:data.map(p=>p.l), backgroundColor:'rgba(46,204,143,.5)', borderRadius:3,borderSkipped:false},
+        {label:'Acal',        data:data.map(p=>p.a), backgroundColor:'rgba(240,180,41,.5)',  borderRadius:3,borderSkipped:false},
+        {label:'Simplifique', data:data.map(p=>p.s), backgroundColor:'rgba(167,139,250,.5)',borderRadius:3,borderSkipped:false},
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{position:'top',labels:{boxWidth:10,boxHeight:10,borderRadius:3,useBorderRadius:true,padding:14,font:{size:11}}},
+        tooltip:{backgroundColor:'#18181C',borderColor:'rgba(255,255,255,.08)',borderWidth:1,padding:12,
+          callbacks:{label:c=>c.raw!=null?` ${c.dataset.label}: R$ ${c.raw.toFixed(2).replace('.',',')}`:`  ${c.dataset.label}: —`}}
+      },
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{font:{size:10},maxRotation:38}},
+        y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{callback:v=>`R$${v}`,font:{size:11}},min:10}
+      }
+    }
+  });
+}
+// ─────────────────────────────────────────────────────────────────────
+
+Chart.defaults.color='#666370';
+Chart.defaults.font.family="'DM Sans',sans-serif";
+new Chart(document.getElementById('chart'),{
+  type:'bar',
+  data:{
+    labels:P.map(p=>p.desc.length>11?p.desc.slice(0,11)+'…':p.desc),
+    datasets:[
+      {label:'Normatel',data:P.map(p=>p.n),backgroundColor:'rgba(232,99,26,.88)',borderRadius:3,borderSkipped:false},
+      {label:'Carajás', data:P.map(p=>p.c),backgroundColor:'rgba(99,179,237,.5)', borderRadius:3,borderSkipped:false},
+      {label:'Leroy',   data:P.map(p=>p.l),backgroundColor:'rgba(46,204,143,.5)', borderRadius:3,borderSkipped:false},
+      {label:'Acal',    data:P.map(p=>p.a),backgroundColor:'rgba(240,180,41,.5)',  borderRadius:3,borderSkipped:false},
+      {label:'Simplifique',data:P.map(p=>p.s),backgroundColor:'rgba(167,139,250,.5)',borderRadius:3,borderSkipped:false},
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    interaction:{mode:'index',intersect:false},
+    plugins:{
+      legend:{position:'top',labels:{boxWidth:10,boxHeight:10,borderRadius:3,useBorderRadius:true,padding:14,font:{size:11}}},
+      tooltip:{backgroundColor:'#18181C',borderColor:'rgba(255,255,255,.08)',borderWidth:1,padding:12,
+        callbacks:{label:c=>c.raw!=null?` ${c.dataset.label}: R$ ${c.raw.toFixed(2).replace('.',',')}`:`  ${c.dataset.label}: —`}}
+    },
+    scales:{
+      x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{font:{size:10},maxRotation:38}},
+      y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{callback:v=>`R$${v}`,font:{size:11}},min:10}
+    }
+  }
+});
+</script>
+</body>
+</html>
